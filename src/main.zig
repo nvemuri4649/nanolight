@@ -2,7 +2,7 @@
 //! ⌘Space, or the key picked in its welcome (onboard.zig), or from its
 //! menu bar icon; finds apps as you type (initials
 //! too: "ss" is System Settings), answers math, and hands anything else to
-//! Grok, X or Google, with Google's completions of it (suggest.zig) and its
+//! X or Google, with Google's completions of it (suggest.zig) and its
 //! results in the panel (preview.zig). Its panel is the system's vibrancy
 //! (NSVisualEffectView, as launchers use), nanoui drawing on it.
 //! It lives in the menu bar: no Dock icon, nothing drawn while idle.
@@ -758,7 +758,7 @@ pub fn main(init: std.process.Init) !void {
     // A release build checks its GitHub releases; one run from zig-out
     // can't replace itself, and leaves the item off.
     const updater = nanoui.Updater.start(init, .{
-        .repo = "justrach/nanolight",
+        .repo = "nvemuri4649/nanolight",
         .asset = asset,
         .version = version,
         .name = "Nanolight",

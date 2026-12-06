@@ -58,10 +58,10 @@ test "the panel comes in off the Mac, and lands at once with Reduce Motion" {
         defer p.deinit();
         p.s.reveal();
         p.t.frame();
-        const first = p.t.findText("Search apps, do math, ask Grok…").?;
+        const first = p.t.findText("Search apps, do math…").?;
         try expect(p.t.ctx.animating != reduce);
         try p.settled();
-        const rest = p.t.findText("Search apps, do math, ask Grok…").?;
+        const rest = p.t.findText("Search apps, do math…").?;
         if (reduce) try std.testing.expectEqual(rest.y, first.y) else try expect(first.y < rest.y);
     }
 }

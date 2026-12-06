@@ -109,8 +109,6 @@ pub const Nanolight = struct {
     /// Return sends a Google search to the browser and ⌘↩ shows it in
     /// the panel, the other way round from the default (issue #10).
     searches_out: bool = false,
-    /// Claude's row is listed, under Grok's (`nanolight.claude`).
-    claude_on: bool = false,
     /// The panel's tint, chosen in Settings (`nanolight.theme`).
     theme: Theme = .system,
     /// Each showing gets a new one: the panel comes in again.
@@ -362,7 +360,7 @@ pub const Nanolight = struct {
             .bare = true,
             .size = s.theme.fieldSize(),
             .width = .fill,
-            .placeholder = "Search apps, do math, ask Grok…",
+            .placeholder = "Search apps, do math…",
             .placeholder_color = p.sub.alpha(0.75),
             .color = p.text,
         });
@@ -492,7 +490,6 @@ pub const Nanolight = struct {
         // Only an empty query lists them (results.zig): not worked out per key.
         const ns = if (std.mem.trim(u8, s.query.text(), " ").len == 0) s.index.suggestions(&sug) else 0;
         var web: [suggest.max_rows][]const u8 = undefined;
-        s.res.claude = s.claude_on;
         s.res.browse_installed = s.browse_installed;
         s.res.browse_on = s.browse_on;
         s.res.base = s.base;
@@ -628,10 +625,6 @@ pub const Nanolight = struct {
                 }
                 ui.textf(c, .{ .size = 12, .color = p.sub.alpha(0.8) }, "!{s} · browse", .{m.shortcut.keyword});
             },
-            .ask_browse => {
-                ui.textf(c, .{ .size = 13.5, .weight = .medium, .color = p.text, .truncate = .ellipsis }, "Ask Codegraff “{s}”", .{std.mem.trim(u8, q, " ")});
-                ui.text(c, "browse Agent", .{ .size = 12, .color = p.sub.alpha(0.8) });
-            },
             .install_browse => {
                 var st_buf: [160]u8 = undefined;
                 const title = if (s.browse_installer) |st| switch (st.currentPhase()) {
@@ -649,17 +642,13 @@ pub const Nanolight = struct {
                 const w = s.web.get(r.web);
                 ui.richText(c, w, s.added(i, w, p), .{ .size = 13.5, .color = p.text.alpha(0.72), .truncate = .ellipsis });
             },
-            .ask_grok, .ask_claude, .search_x, .search_web => {
+            .search_x, .search_web => {
                 const verb = switch (r.kind) {
-                    .ask_grok => "Ask Grok",
-                    .ask_claude => "Ask Claude",
                     .search_x => "Search X for",
                     else => "Search Google for",
                 };
                 ui.textf(c, .{ .size = 13.5, .weight = .medium, .color = p.text, .truncate = .ellipsis }, "{s} “{s}”", .{ verb, std.mem.trim(u8, q, " ") });
                 ui.text(c, switch (r.kind) {
-                    .ask_grok => "grok.com",
-                    .ask_claude => "claude.ai",
                     .search_x => "x.com · Latest",
                     else => "google.com",
                 }, .{ .size = 12, .color = p.sub.alpha(0.8) });
@@ -687,8 +676,8 @@ pub const Nanolight = struct {
 
     /// The row's picture: the app's icon, or a symbol on a quiet tile.
     fn tile(s: *Nanolight, c: *ui.Context, p: Palette, r: Row) void {
-        // A pane: System Settings' own icon; Ask Codegraff / bangs: browse's icon when indexed.
-        const browse_app = if (r.kind == .ask_browse or r.kind == .browse_bang) s.findBrowseApp() else null;
+        // A pane: System Settings' own icon; bangs: browse's icon when indexed.
+        const browse_app = if (r.kind == .browse_bang) s.findBrowseApp() else null;
         const app = if (r.kind == .pane) s.index.find("System Settings") else if (r.kind == .app) r.app else browse_app;
         if (app) |a| if (s.index.icon(a)) |png| {
             const box = ui.div(c).size(26, 26).center();
@@ -712,10 +701,7 @@ pub const Nanolight = struct {
             .browse_tab => "macwindow",
             .browse_bookmark => "bookmark.fill",
             .browse_bang => "magnifyingglass",
-            .ask_browse => "sparkles",
             .install_browse => "arrow.down.circle.fill",
-            .ask_grok => "sparkles",
-            .ask_claude => "sun.max",
             .search_web => "globe",
             .suggest => "magnifyingglass",
             .speed_test => "speedometer",
@@ -822,9 +808,8 @@ pub const Nanolight = struct {
                 var tbuf: [browse.max_url_len]u8 = undefined;
                 s.goBrowser(browse.bangTargetUrl(&tbuf, m));
             },
-            .ask_browse => s.go(browse.askUrl(&s.browse_url_buf, std.mem.trim(u8, s.query.text(), " "))),
             .install_browse => if (s.host) |h| if (h.install_browse) |f| f(h.ctx),
-            .ask_grok, .ask_claude, .search_x => s.goBrowser(results.url(&s.url_buf, r.kind, s.query.text())),
+            .search_x => s.goBrowser(results.url(&s.url_buf, r.kind, s.query.text())),
             .search_web => s.search(s.query.text(), !s.searches_out),
             .settings => s.openSettings(),
             .pane => s.go(@import("settings_panes.zig").urls[r.app]),

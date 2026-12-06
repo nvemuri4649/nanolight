@@ -102,7 +102,7 @@ const script = [_]Step{
     .{ .at = 11.0, .op = .enter },
     .{ .at = 11.0, .op = .{ .caption = "↩ copies the answer" } },
     .{ .at = 12.5, .op = .clear },
-    .{ .at = 12.5, .op = .{ .caption = "Anything else: ask Grok, or search X" } },
+    .{ .at = 12.5, .op = .{ .caption = "Anything else: search X" } },
 } ++ typing(12.8, "liquid glass", 0.065) ++ [_]Step{
     .{ .at = 14.5, .op = down },
     .{ .at = 15.4, .op = .enter },

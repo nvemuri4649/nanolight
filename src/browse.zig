@@ -429,13 +429,6 @@ pub fn spaceUrl(buf: []u8, space_id: []const u8, name: []const u8) []const u8 {
     return std.fmt.bufPrint(buf, "browse://space?id={s}&name={s}", .{ eid, ename }) catch "";
 }
 
-/// Builds `browse://ask?q=<encoded>` (prefills Agent draft in browse without auto-sending).
-pub fn askUrl(buf: []u8, prompt: []const u8) []const u8 {
-    var enc_buf: [4096]u8 = undefined;
-    const enc = percentEncode(&enc_buf, prompt);
-    return std.fmt.bufPrint(buf, "browse://ask?q={s}", .{enc}) catch "";
-}
-
 /// Builds `browse://search?q=<encoded>`.
 pub fn searchUrl(buf: []u8, query: []const u8) []const u8 {
     var enc_buf: [4096]u8 = undefined;

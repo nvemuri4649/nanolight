@@ -83,7 +83,7 @@ test "commands come under the apps, and ordinary queries list none" {
     try t.expect(count(&r, .app) >= results.max_apps - 2);
     try t.expect(count(&r, .system) >= 1);
     try t.expect(r.n <= results.max_rows);
-    try t.expectEqual(results.Kind.search_web, r.rows[r.n - 3].kind);
+    try t.expectEqual(@as(usize, 1), count(&r, .search_web));
     try t.expectEqual(results.Kind.search_x, r.rows[r.n - 1].kind);
     // Math lists none.
     r.build("2+2", &ix, &.{}, &.{}, &none);

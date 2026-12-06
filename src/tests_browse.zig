@@ -303,7 +303,6 @@ test "browse URL command builders percent-encode safely" {
         browse.openUrl(&buf, "https://example.com/search?q=a b"),
     );
     try t.expectEqualStrings("browse://tab?id=abc-123", browse.tabUrl(&buf, "abc-123"));
-    try t.expectEqualStrings("browse://ask?q=how%20does%20this%20work%3F", browse.askUrl(&buf, "how does this work?"));
     try t.expectEqualStrings("browse://search?q=hello%20world", browse.searchUrl(&buf, "hello world"));
 }
 
@@ -418,21 +417,19 @@ test "Nanolight keeps native preview on Return and routes web actions through br
         web.probe.opened[0..web.probe.opened_len],
     );
 
-    // 5. Ask Codegraff routes to `browse://ask?q=...`.
+    // An enabled browse integration still offers only ordinary searches.
     web.probe = .{};
     tests.press(&t, &.{ .{ .command = .select_all }, .{ .command = .delete_backward }, .{ .insert = "summarize swift" } });
-    try selectKind(&t, &s, .ask_browse);
-    tests.press(&t, &.{.{ .command = .insert_newline }});
-    try std.testing.expectEqualStrings("browse://ask?q=summarize%20swift", web.probe.opened[0..web.probe.opened_len]);
+    try std.testing.expect(!t.containsText("Ask Codegraff"));
 
     // 6. Toggling Use browse off falls back cleanly to standard browser URLs and label.
     s.browse_on = false;
     s.built = 1;
     t.settle(1);
     web.probe = .{};
-    try selectKind(&t, &s, .ask_grok);
+    try selectKind(&t, &s, .search_x);
     tests.press(&t, &.{.{ .command = .insert_newline }});
-    try std.testing.expectEqualStrings("https://grok.com/?q=summarize+swift", web.probe.opened[0..web.probe.opened_len]);
+    try std.testing.expectEqualStrings("https://x.com/search?f=live&q=summarize+swift", web.probe.opened[0..web.probe.opened_len]);
 
     try selectKind(&t, &s, .search_web);
     tests.press(&t, &.{.{ .command = .insert_newline }});

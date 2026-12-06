@@ -5,7 +5,6 @@
 //! row. The shortcut is one of four, or any key recorded with ⌘, ⌥ or ⌃
 //! (the last chip). Without a host (tests, the film) it still draws, and changes
 //! nothing the app keeps.
-const std = @import("std");
 const font = @import("font.zig");
 const nanoui = @import("nanoui");
 const ui = nanoui.ui;
@@ -19,11 +18,11 @@ const Choice = shortcut.Choice;
 const Palette = panel.Palette;
 const mac = @import("builtin").os.tag == .macos;
 
-const RowKind = enum { choice, suggest, files, browser, browse, claude, login, menu_bar, sync, terms, updates, welcome, quit, theme };
+const RowKind = enum { choice, suggest, files, browser, browse, login, menu_bar, sync, terms, updates, welcome, quit, theme };
 const Theme = @import("palette.zig").Theme;
 
 /// As tall as its sections, never past the window. Tighter Mac spacing
-/// fits file search, where searches open, browse integration, Claude's row and the menu bar icon.
+/// fits file search, where searches open, browse integration and the menu bar icon.
 pub const height: f32 = if (mac) 672 else 620;
 
 pub const Settings = struct {
@@ -47,7 +46,6 @@ pub const Settings = struct {
     browse_busy: bool = false,
     browse_status_buf: [160]u8 = undefined,
     browse_status: []const u8 = "Install browse",
-    claude: bool = false,
     login: bool = false,
     menu_bar: bool = true,
     account: account.State = .signed_out,
@@ -84,7 +82,6 @@ pub const Settings = struct {
             const txt = st.statusText(&s.browse_status_buf);
             if (st.currentPhase() != .idle) s.browse_status = txt;
         }
-        s.claude = n.claude_on;
         const h = s.hooks(n) orelse return;
         if (h.browse_installed) |f| s.browse_installed = f(h.ctx);
         if (h.browse_busy) |f| s.browse_busy = f(h.ctx);
@@ -172,7 +169,6 @@ pub const Settings = struct {
                 s.button(c, n, p, rows, .browse, btext);
             }
         }
-        s.switchRow(c, n, p, rows, .claude, "Ask Claude");
         label(c, p, "This " ++ @import("results.zig").machine);
         s.switchRow(c, n, p, rows, .login, "Open at Login");
         if (mac) s.switchRow(c, n, p, rows, .menu_bar, "Show in Menu Bar");
@@ -255,7 +251,6 @@ pub const Settings = struct {
             .files => s.files,
             .browser => s.browser,
             .browse => s.browse_on,
-            .claude => s.claude,
             .login => s.login,
             .menu_bar => s.menu_bar,
             else => false,
@@ -301,12 +296,6 @@ pub const Settings = struct {
                 n.built = 1;
                 if (n.kv) |kv| kv.set(browse.enabled_key, if (n.browse_on) "1" else "0") catch {};
                 if (h) |host| if (host.use_browse) |f| f(host.ctx, s.browse_on);
-            },
-            .claude => {
-                n.claude_on = !n.claude_on;
-                s.claude = n.claude_on;
-                n.built = 1;
-                if (n.kv) |kv| kv.set(claude_key, if (n.claude_on) "1" else "0") catch {};
             },
             .login => {
                 const next = !s.login;
@@ -434,7 +423,7 @@ pub const Settings = struct {
         switch (kind) {
             // ←/→ step through the four; Return records one's own.
             .choice => if (mac) s.record(n, !s.recording) else s.nudge(n, rowList(s.account), 1),
-            .suggest, .files, .browser, .claude, .login, .menu_bar => s.flip(n, kind),
+            .suggest, .files, .browser, .login, .menu_bar => s.flip(n, kind),
             .browse => if (s.browse_installed) s.flip(n, .browse) else if (h) |host| if (host.install_browse) |f| f(host.ctx),
             .sync => if (h) |host| switch (s.account) {
                 .signed_out => host.sign_in(host.ctx),
@@ -455,20 +444,10 @@ pub const Settings = struct {
     }
 };
 
-/// Claude's row: off unless Settings turned it on.
-const claude_key = "nanolight.claude";
-
-/// Whether it was turned on, at launch.
-pub fn loadClaude(kv: nanoui.kv.Store, gpa: std.mem.Allocator) bool {
-    const v = kv.get(gpa, claude_key) catch null orelse return false;
-    defer gpa.free(v);
-    return std.mem.eql(u8, v, "1");
-}
-
 fn rowList(state: account.State) []const RowKind {
     return switch (state) {
-        .signed_out, .starting => if (mac) &.{ .choice, .suggest, .files, .browser, .browse, .claude, .login, .menu_bar, .sync, .terms, .updates, .welcome, .quit, .theme } else &.{ .choice, .suggest, .claude, .login, .sync, .terms, .updates, .welcome, .quit, .theme },
-        .waiting, .signed_in => if (mac) &.{ .choice, .suggest, .files, .browser, .browse, .claude, .login, .menu_bar, .sync, .updates, .welcome, .quit, .theme } else &.{ .choice, .suggest, .claude, .login, .sync, .updates, .welcome, .quit, .theme },
+        .signed_out, .starting => if (mac) &.{ .choice, .suggest, .files, .browser, .browse, .login, .menu_bar, .sync, .terms, .updates, .welcome, .quit, .theme } else &.{ .choice, .suggest, .login, .sync, .terms, .updates, .welcome, .quit, .theme },
+        .waiting, .signed_in => if (mac) &.{ .choice, .suggest, .files, .browser, .browse, .login, .menu_bar, .sync, .updates, .welcome, .quit, .theme } else &.{ .choice, .suggest, .login, .sync, .updates, .welcome, .quit, .theme },
     };
 }
 
