@@ -109,7 +109,7 @@ const Run = struct {
         try expect(!r.t.ctx.animating);
         if (s.res.n > 0) try expect(s.sel < s.res.n);
         const top: f32 = view.header_h + 1;
-        const fold = view.rows_height - view.footer_h - 1;
+        const fold = view.rows_height;
         for (r.t.ctx.nodes.items) |n| if (n.content == .text) {
             // In the header, in the footer, or wholly in the list.
             const b = n.rect.y + n.rect.h;

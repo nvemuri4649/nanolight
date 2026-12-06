@@ -105,7 +105,7 @@ test "Return copies a conversion; Google is never asked for one" {
     try expect(t.hasText("3.107 mi"));
     try expect(t.hasText("5 km"));
     try expect(t.hasText("Kilometers") and t.hasText("Miles"));
-    try expect(t.hasText("Copy Answer"));
+    try expect(!t.hasText("Copy Answer"));
     tests.press(&t, &.{.{ .command = .insert_newline }});
     try std.testing.expectEqualStrings("3.107", t.clipboard.items);
     try expect(t.hasText("Copied"));

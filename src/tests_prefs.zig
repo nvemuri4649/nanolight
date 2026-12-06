@@ -163,7 +163,7 @@ test "System Settings' panes open from the panel, which stays in its window (#12
     t.settle(1);
     tests.press(&t, &.{.{ .insert = "login items" }});
     try std.testing.expect(t.hasText("Login Items & Extensions"));
-    try std.testing.expect(t.hasText("Open in System Settings"));
+    try std.testing.expect(!t.hasText("Open in System Settings"));
     tests.press(&t, &.{.{ .command = .insert_newline }});
     try std.testing.expectEqualStrings("x-apple.systempreferences:com.apple.LoginItems-Settings.extension", web.probe.opened[0..web.probe.opened_len]);
     try std.testing.expect(web.probe.hidden);
@@ -223,7 +223,7 @@ test "the panel keeps one height, and a long list shows whole rows" {
     fullList(&t, &s);
     try std.testing.expectEqual(view.rows_height, s.last_h);
     const last = "Search X for “a”";
-    const fold = view.rows_height - view.footer_h;
+    const fold = view.rows_height;
     // Below the fold it isn't drawn at all, rather than cut in half.
     try std.testing.expect(!t.hasText(last));
     while (s.sel + 1 < s.res.n) _ = t.shortcut(.{ .key = ui.Shortcut.down });

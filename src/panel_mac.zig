@@ -31,6 +31,9 @@ pub fn setup(app: *nanoui.App, w: *nanoui.Window, s: *view.Nanolight, h: f32) vo
     s.margin = view.shadow_margin;
     s.window_fades = true;
     objc.msg(void, w.nswindow, "setHasShadow:", .{objc.NO});
+    const name = objc.nsString("NanolightLauncher");
+    if (objc.msg(objc.BOOL, w.nswindow, "setFrameUsingName:", .{name}) == objc.NO) placeDefault(w);
+    _ = objc.msg(objc.BOOL, w.nswindow, "setFrameAutosaveName:", .{name});
     glass = backdrop(w, s.theme.radius(), h);
     watchAppearance(app, w);
     if (w.surface) |surface| {
@@ -48,7 +51,7 @@ pub fn corners(radius: f32) void {
 }
 
 /// A fifth of the way down the main screen, centered.
-pub fn place(w: *nanoui.Window) void {
+fn placeDefault(w: *nanoui.Window) void {
     const screen = objc.msg(?objc.Object, objc.class("NSScreen"), "mainScreen", .{}) orelse return;
     const f = objc.msg(objc.CGRect, screen, "frame", .{});
     const screens = objc.msg(objc.Object, objc.class("NSScreen"), "screens", .{});
@@ -57,6 +60,9 @@ pub fn place(w: *nanoui.Window) void {
     const top = ph - (f.origin.y + f.size.height);
     // The panel there; the window is the shadow's margin bigger.
     w.setPosition(f.origin.x + (f.size.width - view.width) / 2 - view.shadow_margin, top + f.size.height * 0.2 - view.shadow_margin);
+}
+
+pub fn place(w: *nanoui.Window) void {
     // Unseen as it orders in: it still holds the frame it hid with, until
     // the next one is drawn (issue #9). `shown` fades it in.
     objc.msg(void, w.nswindow, "setAlphaValue:", .{@as(f64, 0)});

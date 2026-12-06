@@ -71,7 +71,7 @@ pub const shadow_margin: f32 = 40;
 /// two section heads, so a full list of apps ends in the search for what was
 /// typed and a completion, with no gap under them. A longer list shows the
 /// whole rows that fit (row_window.zig).
-pub const rows_height: f32 = header_h + footer_h + 2 + list_h;
+pub const rows_height: f32 = header_h + 1 + list_h;
 const list_h: f32 = list_pad * 2 + 8 * row_h + 2 * section_h;
 /// The tallest the panel gets: a search's page, or Settings. The window is
 /// this tall.
@@ -80,7 +80,7 @@ pub const max_height: f32 = header_h + footer_h + 2 + list_pad * 2 + results.max
 /// Where a search's page goes in a panel `h` tall: from `y` down from its
 /// top, `h` tall, between the header and the footer, the panel's width.
 pub fn webArea(h: f32) struct { y: f32, h: f32 } {
-    return .{ .y = header_h + 1, .h = @max(0, h - header_h - footer_h - 2) };
+    return .{ .y = header_h + 1, .h = @max(0, h - header_h - 1) };
 }
 /// The film's and the promo's spring (motions.zig names every motion).
 pub const spring = motions.film_spring;
@@ -291,8 +291,7 @@ pub const Nanolight = struct {
                 ui.div(c).wFull().h(1).bg(p.hair).end();
                 s.list(c, p);
             }
-            ui.spacer(c);
-            s.footer(c, p);
+
         }
     }
 
@@ -352,8 +351,13 @@ pub const Nanolight = struct {
     fn header(s: *Nanolight, c: *ui.Context, p: Palette) bool {
         const bar = ui.div(c).row().wFull().h(header_h).px(18).gap(12).itemsCenter();
         defer bar.end();
-        // The theme's glyph, in its hue; System's grey lens otherwise.
-        ui.icon(c, s.theme.glyph(), .{ .size = 19, .weight = .medium, .color = s.theme.hue(c.theme.dark) orelse p.sub, .frame = 22 });
+        {
+            const handle = c.open(.{ .width = .{ .px = 22 }, .height = .{ .px = 32 }, .align_items = .center, .justify = .center, .window_drag = true }, null);
+            defer c.end();
+            _ = c.interact(handle, .{});
+            c.help(handle, "Drag to move Nanolight");
+            ui.icon(c, s.theme.glyph(), .{ .size = 19, .weight = .medium, .color = s.theme.hue(c.theme.dark) orelse p.sub, .frame = 22 });
+        }
         s.rebuild();
         const r = ui.textField(c, &s.query, .{
             .suggestion = s.completion(),
@@ -364,6 +368,7 @@ pub const Nanolight = struct {
             .placeholder_color = p.sub.alpha(0.75),
             .color = p.text,
         });
+        if (s.note.len > 0) ui.text(c, s.note, .{ .size = 12, .color = p.sub });
         // As shown the query is all selected (`revealed`): → only collapses it.
         s.at_end = r.caret == s.query.text().len and std.hash.Wyhash.hash(0, s.query.text()) != s.revealed;
         return r.submitted;
@@ -732,43 +737,6 @@ pub const Nanolight = struct {
         if (q.len == 0 or w.len <= q.len or !text.utf8StartsWithFold(w, q)) return &.{};
         s.spans[i][0] = .{ .start = @intCast(q.len), .end = @intCast(w.len), .color = p.text, .weight = .semibold };
         return s.spans[i][0..1];
-    }
-
-    fn footer(s: *Nanolight, c: *ui.Context, p: Palette) void {
-        ui.div(c).wFull().h(1).bg(p.hair).end();
-        const bar = ui.div(c).row().wFull().h(footer_h).px(16).gap(8).itemsCenter();
-        defer bar.end();
-        appIcon(c, 16);
-        ui.textf(c, .{ .size = 12, .weight = .medium, .color = p.sub.alpha(0.8) }, "{s} · {d} apps", .{ if (s.note.len > 0) s.note else "Nanolight", s.index.apps.items.len });
-        ui.spacer(c);
-        {
-            ui.key(c, "settings-gear");
-            const g = ui.div(c).size(26, 26).rounded(7).center().control();
-            defer g.end();
-            _ = g.bg(motion.hoverBlend(c, "gear", g.hovered(), p.sel.alpha(0), p.sel));
-            if (g.clicked()) s.openSettings();
-            ui.icon(c, "gearshape", .{ .size = 13, .weight = .medium, .color = p.sub });
-            ui.text(c, "Settings", .{ .size = 1, .color = p.sub.alpha(0) });
-        }
-        if (s.previewing) {
-            ui.text(c, if (s.useBrowse()) "Open in browse" else "Open in Browser", .{ .size = 12, .weight = .medium, .color = p.text.alpha(0.85) });
-            font.kbd(c, results.mod ++ "↩");
-            ui.div(c).w(1).h(14).bg(p.hair).end();
-            ui.text(c, "Back", .{ .size = 12, .color = p.sub.alpha(0.8) });
-            font.kbd(c, "esc");
-            return;
-        }
-        if (s.res.n == 0) return;
-        ui.text(c, s.res.rows[@min(s.sel, s.res.n - 1)].kind.action(), .{ .size = 12, .weight = .medium, .color = p.text.alpha(0.85) });
-        font.kbd(c, "↩");
-        ui.div(c).w(1).h(14).bg(p.hair).end();
-        if (s.answer() != null) {
-            ui.text(c, "Use Answer", .{ .size = 12, .color = p.sub.alpha(0.8) });
-            font.kbd(c, "⇥");
-            ui.div(c).w(1).h(14).bg(p.hair).end();
-        }
-        ui.text(c, "Close", .{ .size = 12, .color = p.sub.alpha(0.8) });
-        font.kbd(c, "esc");
     }
 
     /// Return on the selected row.

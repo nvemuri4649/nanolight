@@ -391,7 +391,7 @@ test "Nanolight keeps native preview on Return and routes web actions through br
     tests.press(&t, &.{.{ .command = .insert_newline }});
     try std.testing.expect(s.previewing);
     try std.testing.expect(web.page_len != null);
-    try std.testing.expect(t.containsText("Open in browse"));
+    try std.testing.expect(s.previewing);
 
     // 2. ⌘↩ opens Google search through `browse://open?url=...`.
     s.back();
@@ -434,7 +434,7 @@ test "Nanolight keeps native preview on Return and routes web actions through br
     try selectKind(&t, &s, .search_web);
     tests.press(&t, &.{.{ .command = .insert_newline }});
     try std.testing.expect(s.previewing);
-    try std.testing.expect(t.containsText("Open in Browser"));
+    try std.testing.expect(s.previewing);
 }
 
 test "Nanolight offers smooth Install browse flow and fits Settings within max_height" {

@@ -120,7 +120,7 @@ test "an operator goes on from the last answer, written out on the card" {
     try std.testing.expectEqual(results.Kind.calc, s.res.rows[0].kind);
     try expect(t.hasText("3,072 × 2"));
     try expect(t.hasText("6,144"));
-    try expect(t.hasText("Copy Answer"));
+    try expect(!t.hasText("Copy Answer"));
     // Return copies it, and it is the last answer now.
     press(&t, &.{enter});
     try eq("6144", t.clipboard.items);
@@ -204,7 +204,7 @@ test "Tab, or → at the end, puts the answer in the field to type on" {
     defer t.deinit();
 
     retype(&t, "2^10 * 3");
-    try expect(t.hasText("Use Answer"));
+    try expect(!t.hasText("Use Answer"));
     try expect(t.shortcut(.{ .key = ui.Shortcut.tab }));
     t.settle(1);
     try eq("3072", s.query.text());

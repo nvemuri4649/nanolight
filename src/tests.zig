@@ -112,11 +112,11 @@ test "the panel finds, moves, answers and hands off" {
     // No query: suggestions.
     try std.testing.expect(t.hasText("Suggestions"));
     try std.testing.expect(t.hasText("Safari"));
-    // After an automatic update, the footer says so in place of the name.
-    try std.testing.expect(t.hasText("Nanolight · 5 apps"));
+    // After an automatic update, the header shows a temporary update notice.
+    try std.testing.expect(!t.hasText("Nanolight · 5 apps"));
     s.note = "Updated to 0.1.3";
     t.settle(1);
-    try std.testing.expect(t.hasText("Updated to 0.1.3 · 5 apps"));
+    try std.testing.expect(t.hasText("Updated to 0.1.3"));
     s.note = "";
 
     // The top app's name completes what is typed; → takes it.
@@ -271,7 +271,7 @@ test "Google's completions land below, and a search shows in the panel" {
     try std.testing.expectEqualStrings("liquid glass apple", s.query.text());
     try std.testing.expectEqualStrings("https://www.google.com/search?q=liquid+glass+apple", web.page[0..web.page_len.?]);
     t.settle(2);
-    try std.testing.expect(t.hasText("Open in Browser"));
+    try std.testing.expect(s.previewing);
     try std.testing.expectEqual(view.max_height, s.height());
     try std.testing.expect(!web.probe.hidden);
     // Escape: the rows again, the page gone.
@@ -467,7 +467,7 @@ pub const Prefs = struct {
     fn noop(_: *anyopaque) void {}
 };
 
-test "settings opens from ⌘,, from typing, and from the gear" {
+test "settings opens from ⌘,, from typing, and from a search result" {
     const gpa = std.testing.allocator;
     var ix: Index = .init(gpa);
     defer ix.deinit();
@@ -483,15 +483,6 @@ test "settings opens from ⌘,, from typing, and from the gear" {
     try t.init(gpa, .init(&s, view.Nanolight.view), .{ .width = view.width, .height = view.max_height, .theme = font.themed(.dark_theme) });
     defer t.deinit();
     t.settle(1);
-    // The gear is in the footer, named.
-    try std.testing.expect(t.hasText("Settings"));
-    try t.clickText("Settings");
-    t.settle(1);
-    try std.testing.expect(s.settings_ui.open);
-    try std.testing.expect(t.hasText("Open Nanolight with"));
-    _ = t.shortcut(.{ .key = ui.Shortcut.escape });
-    try std.testing.expect(!s.settings_ui.open);
-
     // ⌘, opens it; Esc goes back to search.
     try std.testing.expect(t.shortcut(.{ .key = ',', .cmd = true }));
     t.settle(1);
