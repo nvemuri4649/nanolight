@@ -2,7 +2,7 @@
 
 <h1 align="center">Nanolight</h1>
 <p align="center"><b>A launcher for the Mac, Windows and Linux, drawn by <a href="https://github.com/justrach/nanoui">nanoui</a>.</b><br>
-Apps, math, Google, Grok, X and Raycast extensions: one keystroke away. Native Zig, no Electron, about 2 MB.</p>
+Apps, math, Google, X and Raycast extensions: one keystroke away. Native Zig, no Electron, about 2 MB.</p>
 
 <p align="center"><a href="https://github.com/justrach/nanolight/raw/refs/heads/main/docs/promo.mp4"><img src="docs/promo-preview.gif" alt="Introducing Nanolight 2.0, now on Mac, Windows and Linux, in 40 seconds: a MacBook Air and a Dell XPS 13 side by side, then Settings, a Raycast extension and a script command on a MacBook Air, then Windows and Linux on a Dell XPS 13" width="760"></a><br><sub><a href="https://github.com/justrach/nanolight/raw/refs/heads/main/docs/promo.mp4"><b>Watch it with sound →</b></a> · <a href="docs/promo.md">How it was made</a></sub></p>
 
@@ -18,7 +18,7 @@ Apps, math, Google, Grok, X and Raycast extensions: one keystroke away. Native Z
 - **Tests network speed** (Mac): type `speedtest` and press Return to run Apple's built-in `networkQuality` test. It uses internet data; results appear in Nanolight, where you can copy them or run the test again.
 - **Google suggestions**: up to four, under the apps, the words you add in bold. Nothing that reads as an address (a dot, a slash, an @) is sent.
 - **Results in the panel**: Return on a search shows Google's page in the panel itself. Esc goes back to the list, ⌘↩ opens it in your browser, ⌘[ goes back a page. Prefer the browser? Turn on **Open Searches in Browser** in Settings: Return opens your browser, and ⌘↩ shows the page in the panel.
-- **Ask Grok, search X**, a row away. **Ask Claude** too, once it's turned on in Settings.
+- **Search X**, a row away.
 - **Raycast extensions**: extensions from the [Raycast Store's repository](https://github.com/raycast/extensions) (MIT) run in the panel: their lists, details and forms, their actions on ⌘K. Choose **Install Raycast Extension…** to search the store. They are React and TypeScript, so they need [Node.js](https://nodejs.org) 20 or later on your computer; Nanolight brings none, and runs them through its own version of `@raycast/api` ([raycast/README.md](raycast/README.md)). AI, OAuth and the menu bar aren't supported.
 - **Raycast script commands** ([raycast/script-commands](https://github.com/raycast/script-commands), MIT): any script with `@raycast.*` comments, dropped in the Script Commands folder, is a row. Nanolight runs it itself, no Node needed: its arguments as a form, its output as it prints (`fullOutput`), its last line (`compact`), or nothing (`silent`).
 - **Settings in the panel**: ⌘, (Ctrl+, on a PC), the gear in the footer, or type "settings".
@@ -39,20 +39,7 @@ Syncing goes through your Codegraff account, so [Codegraff's terms](https://code
 
 ## Install
 
-From the [latest release](https://github.com/justrach/nanolight/releases/latest):
-
-- **Mac**: `nanolight-macos-arm64.dmg`. Open it and drag Nanolight to Applications. macOS 26 or later, Apple silicon. On macOS 14 and 15, [0.2.15](https://github.com/justrach/nanolight/releases/tag/v0.2.15) is the last version.
-- **Windows**: `nanolight-windows-x86_64.zip`. Unzip it anywhere you can write and run `nanolight.exe`. Windows 10 or later.
-- **Linux**: `nanolight-linux-x86_64.tar.gz` (or `aarch64`). Unpack it and run `nanolight`. It needs GTK 3 (or 4) and an X11 session for its key; on Wayland, bind `nanolight --toggle` to a key in your desktop's keyboard settings.
-  The panel is dark when gsettings or `$GTK_THEME` says the desktop is. A `~/.config/nanolight/theme.json` can set its colors, corner radius and font instead (`dark`, `background`, `foreground`, `muted`, `accent`, `selection` as `#rrggbb`, `rounding`, `font`); Nanolight reads it when it starts, and uses it while the theme in Settings is System. [`src/linux_theme.zig`](src/linux_theme.zig) has an example.
-
-### Homebrew (Mac)
-
-```sh
-brew tap justrach/nanolight https://github.com/justrach/nanolight && brew install --cask justrach/nanolight/nanolight
-```
-
-This repository is the tap; the cask installs the signed `.dmg` from [Releases](https://github.com/justrach/nanolight/releases/latest), and Nanolight updates itself after that. Use the full `justrach/nanolight/nanolight` name: Homebrew 7 only loads a cask from a third-party tap once you name it (or `brew trust` the tap), so a bare `brew install --cask nanolight` is refused. The cask is [`Casks/nanolight.rb`](Casks/nanolight.rb); after a release, `sh macos/update-cask.sh vX.Y.Z` refreshes it.
+Build this fork with the commands below to get the launcher without AI actions.
 
 On first run a short welcome picks the key that opens it and says who else holds it. On the Mac that's ⌘Space, ⌥Space, ⌃Space or ⌥⌘Space (any other, such as ⌥X, can be recorded later in Settings; Spotlight gives up ⌘Space in System Settings → Keyboard → Keyboard Shortcuts → Spotlight); on a PC, Alt Space, Ctrl Alt Space, Ctrl Space or Ctrl Shift Space. Releases update themselves from this repository's releases, restarting into the new version while the panel is away.
 
